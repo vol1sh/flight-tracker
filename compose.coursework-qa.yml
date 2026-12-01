@@ -1,0 +1,129 @@
+# Independent, disposable QA stack. No ports published and no production volumes.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: coursework_qa
+      POSTGRES_USER: qa_user
+      POSTGRES_PASSWORD: qa_pass
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U qa_user -d coursework_qa']
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: coursework_test
+      POSTGRES_USER: qa_user
+      POSTGRES_PASSWORD: qa_pass
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U qa_user -d coursework_test']
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  redis-test:
+    image: redis:7-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  wiremock:
+    image: wiremock/wiremock:3.9.1
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/coursework_qa
+      SPRING_DATASOURCE_USERNAME: qa_user
+      SPRING_DATASOURCE_PASSWORD: qa_pass
+      SPRING_DATA_REDIS_HOST: redis
+      AVIATION_API_BASE_URL: http://wiremock:8080/v1
+      AVIATION_API_KEY: mock-key
+      SCHEDULER_POLLER_ENABLED: 'false'
+      MAIL_ENABLED: 'false'
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: 'false'
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      wiremock: {condition: service_started}
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, http://localhost:8080/actuator/health]
+      interval: 5s
+      timeout: 4s
+      retries: 35
+      start_period: 30s
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: [ CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:80/" ]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+  unit:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.coursework-test
+    volumes:
+      - ./reports/unit:/reports
+    entrypoint: [sh, -c]
+    command:
+      - |
+        mvn -B clean test '-Dtest=*Test,!*IntegrationTest,!*IT' -Dsurefire.failIfNoSpecifiedTests=true
+        result=$$?
+        cp -R target/surefire-reports/. /reports/ || exit 1
+        exit "$$result"
+  integration:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.coursework-test
+    environment:
+      SPRING_DATA_REDIS_HOST: redis-test
+      AVIATION_API_BASE_URL: http://wiremock:8080/v1
+      AVIATION_API_KEY: mock-key
+      MAIL_ENABLED: 'false'
+      SCHEDULER_POLLER_ENABLED: 'false'
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: 'false'
+    volumes:
+      - ./reports/integration:/reports
+    entrypoint: [sh, -c]
+    command:
+      - |
+        mvn -B clean test '-Dtest=*IntegrationTest,*IT' -Dsurefire.failIfNoSpecifiedTests=true -Dtest.postgres.url=jdbc:postgresql://postgres-test:5432/coursework_test -Dtest.postgres.username=qa_user -Dtest.postgres.password=qa_pass
+        result=$$?
+        cp -R target/surefire-reports/. /reports/ || exit 1
+        exit "$$result"
+  frontend-test:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.coursework-test
+    volumes:
+      - ./reports/frontend:/reports
+    entrypoint: [sh, -c]
+    command:
+      - npm test -- --reporter=default --reporter=junit --outputFile=/reports/junit.xml
+  e2e:
+    image: python:3.12-alpine
+    volumes:
+      - ./qa:/qa:ro
+      - ./reports/e2e:/reports
+      - ./reports:/all-reports:ro
+    entrypoint: [python, /qa/http_e2e.py]
+  load:
+    image: grafana/k6:0.54.0
+    user: '0:0'
+    volumes:
+      - ./qa:/qa:ro
+      - ./reports/load:/reports
+    entrypoint: [k6, run]
+    command: [/qa/load.js]

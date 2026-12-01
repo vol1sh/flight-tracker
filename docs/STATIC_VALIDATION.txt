@@ -1,0 +1,7 @@
+Static validation of additions (not application tests)
+Bash: PASS
+qa/http_e2e.py: syntax PASS
+qa/summary.py: syntax PASS
+YAML parse: PASS, services = 12
+k6 script JavaScript syntax: PASS
+Docker, Maven, k6 and actual application tests: NOT RUN

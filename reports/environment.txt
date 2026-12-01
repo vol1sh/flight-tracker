@@ -1,0 +1,49 @@
+Tue Dec  1 20:26:02 UTC 2026
+Client: Docker Engine - Community
+ Version:           29.10.1
+ API version:       1.57
+ Go version:        go1.27.4
+ Git commit:        c48360f
+ Built:             Tue Nov 24 19:49:13 2026
+ OS/Arch:           windows/amd64
+ Context:           desktop-linux
+
+Server: Docker Desktop 4.101.0 (247714)
+ Engine:
+  Version:          29.10.1
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.4
+  Git commit:       54cd494
+  Built:            Tue Nov 24 19:44:43 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Docker Compose version v5.8.1
+CPUs=16 RAM=8010989568 OS=Docker Desktop
+0e2f49c8073538fa1494658428a0de1768f3c715
+ D README.md
+?? INSTALL.md
+?? apply.py
+?? backend/Dockerfile.coursework-test
+?? backend/src/test/java/com/tracker/flight/service/CourseworkFlightRulesTest.java
+?? compose.coursework-qa.yml
+?? docs/COURSEWORK_AUDIT.md
+?? docs/STATIC_VALIDATION.txt
+?? frontend/Dockerfile.coursework-test
+?? install.sh
+?? payload/
+?? qa/
+?? reports-20261201T201009Z-1830/
+?? reports-20261201T202602Z-1412/
+?? reports/
+?? scripts/coursework.sh
+?? scripts/smoke-20261111-183011.md
+?? scripts/smoke-20261111-185432.md
