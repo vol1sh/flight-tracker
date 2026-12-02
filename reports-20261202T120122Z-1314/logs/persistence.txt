@@ -1,0 +1,8 @@
+ flight_iata | flight_date | status  | events 
+-------------+-------------+---------+--------
+ QX9101      | 2026-10-25  | DELAYED |      2
+ QX9101      | 2026-10-26  | LANDED  |      1
+ QX9102      | 2026-10-25  | LANDED  |      1
+ QX9103      | 2026-10-25  | DELAYED |      1
+(4 rows)
+
