@@ -385,6 +385,24 @@ GET /actuator/health
 ```
 При выполнении поиска фронтенд обращается к backend; backend проверяет номер и дату, находит запись в PostgreSQL и при необходимости запрашивает AviationStack. Ответы поставщика могут кэшироваться в Redis, а обновлённые сведения — сохраняться в PostgreSQL. При невозможности получить данные приложение использует допустимый резервный сценарий или возвращает ошибку, не подставляя рейс за другую дату.
 
+### 4.4. Поля AviationStack → приложение → БД (EXT-01)
+
+| Поле ответа AviationStack | Поле `ExternalFlightDto` | Колонка `flights` | Примечание |
+|---|---|---|---|
+| `flight.iata` (или `flight.icao`) | `flightIata` | `flight_iata` | Номер нормализуется: `su-100` = `SU100` |
+| `flight_date` | — | `flight_date` | Дата из запроса; при ограничении тарифа клиент сам ищет нужную дату в ответе |
+| `flight_status` | `status` | `status` | scheduled → SCHEDULED, active → DELAYED / ON_TIME / ACTIVE (по задержке), landed → LANDED, cancelled → CANCELLED |
+| `departure.iata` / `arrival.iata` | `departureAirport` / `arrivalAirport` | `departure_iata` / `arrival_iata` | Проверка формата: 3 латинские буквы |
+| `departure.airport` / `arrival.airport` | `departureAirportName` / `arrivalAirportName` | `departure_airport_name` / `arrival_airport_name` | |
+| `departure.scheduled` / `arrival.scheduled` | `scheduledDeparture` / `scheduledArrival` | `scheduled_departure_time` / `scheduled_arrival_time` | Обязательны; переводятся в UTC по `timezone` аэропорта |
+| `departure.actual` / `arrival.actual` | `actualDeparture` / `actualArrival` | `actual_departure_time` / `actual_arrival_time` | Только факт, прогноз сюда не подставляется |
+| `departure.estimated` | `estimatedDeparture` | — | Передаётся в DTO, в БД не хранится |
+| `arrival.estimated` | `estimatedArrival` | `estimated_arrival` | Используется в письмах US-2 |
+| `departure.delay` | `departureDelayMinutes` | `departure_delay_minutes` | `null` = нет данных, не 0 |
+| `arrival.delay` | `arrivalDelayMinutes` | `arrival_delay_minutes` | Основа аналитики US-3; `null` = нет данных |
+| — (вычисляется) | `delayMinutes` | `delay_minutes` | Устаревшее общее поле: задержка вылета, иначе прилёта |
+| — (момент ответа) | `fetchedAt` | `last_synced_at` | Время реального ответа поставщика, не чтения из кэша Redis |
+
 ### 4.5. Качество кода и STDOUT-логирование
 Для наблюдения за работой сервиса в `RequestLoggingFilter` используется фильтр `OncePerRequestFilter`, измеряющий время обработки через `System.nanoTime()` и логирующий:
 - HTTP-метод и путь запроса;
@@ -416,7 +434,7 @@ curl -i 'http://localhost:8080/api/v1/flights/SU100?date=2026-10-27'
 Запуск Maven включает компиляцию и выполнение настроенных тестов. В проекте используются JUnit/Mockito, MockMvc, проверки клиента AviationStack через заглушки, а интеграционные проверки PostgreSQL работают через Testcontainers. Frontend-тесты выполняются с Vitest.
 
 ### 4.7. Отладка и проверка работоспособности MVP
-Для приёмки MVP используется матрица QA: `docs/qa/MVP_TEST_MATRIX.md`. Проверки подразделяются на автоматизированные (JUnit, MockMvc, Testcontainers, Vitest), HTTP/контейнерные и ручные (браузер, PostgreSQL, GitHub).
+Для приёмки MVP используется матрица QA: `MVP_TEST_MATRIX.md`. Проверки подразделяются на автоматизированные (JUnit, MockMvc, Testcontainers, Vitest), HTTP/контейнерные и ручные (браузер, PostgreSQL, GitHub).
 
 | Проверка | Инструмент | Что должно быть подтверждено |
 |---|---|---|
@@ -432,24 +450,16 @@ curl -i 'http://localhost:8080/api/v1/flights/SU100?date=2026-10-27'
 
 **Команды для повторяемой проверки:**
 ```bash
-cp .env. .env
+cp .env.example .env
 docker compose up -d --build
 docker compose ps
 curl -i http://localhost:8080/actuator/health
 curl -i http://localhost:3000/
 docker compose logs --tail=100 backend
 ```
-## Этап 4. Реализация MVP
 
-Backend содержит сервис поиска и синхронизации, историю, клиент AviationStack, обработку отказов, репозитории, подписки и аналитику. Frontend собирается Vite, статические файлы отдаёт Nginx, запросы `/api` проксируются в backend. Проверка готовности backend — Actuator; PostgreSQL и Redis имеют healthchecks. Ключ внешнего API передаётся через окружение, не должен попадать в Git. В демонстрационной среде используется WireMock, почта направляется в Mailpit.
+---
 
-[Вставить скриншот 1: главная страница, поиск рейса с номером и датой.]
-
-[Вставить скриншот 2: карточка рейса с задержкой и историей.]
-
-[Вставить скриншот 3: интерфейс подписки / подтверждение в Mailpit.]
-
-[Вставить скриншот 4: интерфейс аналитики и выбранный период.]
 
 ## Этап 5. Тестирование
 ### 5.1. Цель и общий принцип
@@ -700,25 +710,29 @@ const res = http.get(`${base}/${code}${history ? '/history' : ''}?date=${date}`,
 
 `handleSummary(data)` в `load.js` выводит целевую частоту, значения метрик и результат thresholds в терминал, а полный объект отчёта сохраняет в `/reports/k6-${rate}.json`. Docker bind mount переносит JSON в `reports/load/k6-5.json` и `reports/load/k6-150.json` на хосте. Bash дополнительно сохраняет текстовые логи обоих запусков. При нарушении порогов первого профиля второй всё равно запускается, затем скрипт собирает сводку и не разворачивает рабочее приложение.
 
-### 5.5. Результаты проверок — заполнить после выполнения
+### 5.5. Результаты проверок
 | Проверка | Выполнено | Ошибок / failures | Статус | Артефакт |
 |---|---:|---:|---|---|
-| Backend unit/contract | — | — | NOT RUN | `reports/unit/TEST-*.xml` |
-| Frontend Vitest | — | — | NOT RUN | `reports/frontend/junit.xml` |
-| Java integration | — | — | NOT RUN | `reports/integration/TEST-*.xml` |
-| HTTP integration | — | — | NOT RUN | `reports/e2e/junit.xml` |
-| Flyway | — | — | NOT RUN | `reports/logs/migrations.txt` |
-| Docker build + deploy | — | — | NOT RUN | `reports/run.log` |
+| Backend unit/contract | 111 | 0 | PASS | `reports/unit/TEST-*.xml` |
+| Frontend Vitest | 20 | 0 | PASS | `reports/frontend/junit.xml` |
+| Java integration | 19 | 0 | PASS | `reports/integration/TEST-*.xml` |
+| HTTP integration | 24 | 0 | PASS | `reports/e2e/junit.xml` |
+| Flyway | 10 миграций (V1–V10) | 0 | PASS | `reports/logs/migrations.txt` |
+| Docker build + deploy | backend `{"status":"UP"}` | 0 | PASS | `reports/logs/deploy-health.json`, `reports/logs/deploy-ps.txt` |
 
 | Цель | Длительность | План итераций | Факт RPS | p95 статус, мс | p95 история, мс | HTTP ошибки | Dropped | Итог |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| 5 RPS | 60 с | 300 | — | — | — | — | — | NOT RUN |
-| 150 RPS | 60 с | 9000 | — | — | — | — | — | NOT RUN |
+| 5 RPS | 60 с | 300 | 5,01 (301 запрос) | 46,8 | 23,4 | 0 | 0 | PASS |
+| 150 RPS | 60 с | 9000 | 150,0 (9001 запрос) | 9,0 | 8,5 | 0 | 0 | PASS |
 
-Среда: заполнить из `reports/environment.txt` (дата, SHA/локальные изменения, Docker, ОС Docker, CPU, RAM). Заполнить фактические значения из `reports/summary.txt` и `reports/load/k6-*.json`. При превышении порога указать FAIL, не подменять результат планом. При отказе более раннего этапа последующие могут не запуститься — NOT RUN.
+Среда (`reports/environment.txt`): запуск 01.12.2026, коммит `0e2f49c` с добавленными файлами тестирования, Docker Desktop 4.101.0 (Engine 29.10.1, Compose 5.8.1), 16 CPU, 7,5 ГБ RAM. Пороги: p95 статуса < 300 мс, p95 истории < 500 мс, доля ошибок < 1 %, без пропущенных итераций.
+
+Повторная ручная проверка 02.12.2026 на macOS (Apple Silicon): `mvn clean verify` — 114 тестов, 0 ошибок (без `CourseworkFlightRulesTest`, добавленного в этой ветке); `npm test` — 20/20; `npm run build` — успешно; в Docker с моком подтверждены US-1 (поиск ZZ1002/ZZ1004/ZZ1999), US-2 (подтверждение подписки и письмо об изменении ZZ2000 в Mailpit) и US-3 (аналитика SU100 по демо-данным `scripts/demo-us3.sql`).
+
+---
 
 ## Этап 6. Сборка, контейнеризация и оркестрация
-Требуется Docker Engine/Desktop, Docker Compose (рекомендуется v2) и Bash. Java, Maven, Node.js, npm, Python, k6, PostgreSQL, Redis на хосте устанавливать не нужно. Нужен сетевой доступ к registry и Maven/npm при первой сборке. Из корня репозитория после добавления файлов:
+Требуется Docker Engine/Desktop, Docker Compose и Bash. Java, Maven, Node.js, npm, Python, k6, PostgreSQL, Redis на хосте устанавливать не нужно. Нужен сетевой доступ к registry и Maven/npm при первой сборке. На macOS системный Bash 3.2 не поддерживает синтаксис скрипта: установить новый Bash (`brew install bash`) и запускать `"$(brew --prefix)/bin/bash" scripts/coursework.sh`. Из корня репозитория:
 
 ```bash
 bash scripts/coursework.sh
@@ -730,7 +744,7 @@ bash scripts/coursework.sh
 bash scripts/coursework.sh --test-only
 ```
 
-Для развёртывания с настоящим поставщиком заполнить локальный `.env` или переменную `AVIATION_API_KEY` (не коммитить) и выполнить:
+Для развёртывания с настоящим поставщиком заполнить локальный `.env` или переменную `AVIATION_API_KEY` и выполнить:
 
 ```bash
 bash scripts/coursework.sh --live
