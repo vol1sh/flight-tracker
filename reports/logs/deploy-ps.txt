@@ -1,0 +1,7 @@
+NAME                      IMAGE                                                                     COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+flight_tracker_backend    sha256:a77321539fa44361cfbfba916282819c565ca0d4399c4d8c93bb4b19f8f4c569   "java -XX:+UseZGC -X…"   backend    15 minutes ago   Up 15 minutes (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+flight_tracker_frontend   sha256:ba9755a54f46692997d5b5345400008ef3cd3aad09af54e4d361d78169e9dff0   "/docker-entrypoint.…"   frontend   15 minutes ago   Up 15 minutes             0.0.0.0:3000->80/tcp, [::]:3000->80/tcp
+flight_tracker_postgres   postgres:16-alpine                                                        "docker-entrypoint.s…"   postgres   2 weeks ago      Up 48 minutes (healthy)   0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+flight_tracker_redis      redis:7-alpine                                                            "docker-entrypoint.s…"   redis      2 weeks ago      Up 48 minutes (healthy)   0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+flight_tracker_wiremock   wiremock/wiremock:3.9.1                                                   "/docker-entrypoint.…"   wiremock   15 minutes ago   Up 15 minutes (healthy)   127.0.0.1:8089->8080/tcp
+kpo-mailpit-1             axllent/mailpit:v1.27.0                                                   "/mailpit"               mailpit    2 weeks ago      Up 48 minutes (healthy)   127.0.0.1:8025->8025/tcp

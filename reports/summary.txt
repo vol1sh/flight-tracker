@@ -1,0 +1,18 @@
+unit {'tests': 111, 'failures': 0, 'errors': 0, 'skipped': 0}
+frontend {'tests': 20, 'failures': 0, 'errors': 0, 'skipped': 0}
+integration {'tests': 19, 'failures': 0, 'errors': 0, 'skipped': 0}
+e2e {'tests': 24, 'failures': 0, 'errors': 0, 'skipped': 0}
+5 RPS:
+  http_reqs {'count': 301, 'rate': 5.01388444572548} {}
+  http_req_failed {'rate': 0, 'passes': 0, 'fails': 301} {'rate<0.01': {'ok': True}}
+  checks {'passes': 602, 'fails': 0, 'rate': 1} {'rate>0.99': {'ok': True}}
+  dropped_iterations {'rate': 0, 'count': 0} {'count==0': {'ok': True}}
+  http_req_duration{operation:status} {'med': 39.484996, 'max': 209.505379, 'p(90)': 44.838095, 'p(95)': 46.80965, 'avg': 34.32578943127962, 'min': 11.238901} {'p(95)<300': {'ok': True}}
+  http_req_duration{operation:history} {'avg': 16.347913033333334, 'min': 11.3432, 'med': 14.7416985, 'max': 46.808898, 'p(90)': 21.532860700000008, 'p(95)': 23.37028945} {'p(95)<500': {'ok': True}}
+150 RPS:
+  http_reqs {'count': 9001, 'rate': 150.001551887792} {}
+  http_req_failed {'rate': 0, 'passes': 0, 'fails': 9001} {'rate<0.01': {'ok': True}}
+  checks {'passes': 18002, 'fails': 0, 'rate': 1} {'rate>0.99': {'ok': True}}
+  dropped_iterations {'count': 0, 'rate': 0} {'count==0': {'ok': True}}
+  http_req_duration{operation:status} {'avg': 6.015172540072996, 'min': 3.2123, 'med': 5.5256, 'max': 165.433002, 'p(90)': 7.7544, 'p(95)': 9.013399} {'p(95)<300': {'ok': True}}
+  http_req_duration{operation:history} {'p(90)': 6.868719999999999, 'p(95)': 8.465259999999997, 'avg': 5.018577077407398, 'min': 2.2559, 'med': 4.35825, 'max': 131.427801} {'p(95)<500': {'ok': True}}
