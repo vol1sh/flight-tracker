@@ -1,0 +1,14 @@
+ installed_rank | version |               description                | success 
+----------------+---------+------------------------------------------+---------
+              1 | 1       | init schema                              | t
+              2 | 2       | add city and airport names               | t
+              3 | 3       | expand airport iata length               | t
+              4 | 4       | create flight history and indexes        | t
+              5 | 5       | add last synced at                       | t
+              6 | 6       | add flight date                          | t
+              7 | 7       | create email notifications               | t
+              8 | 8       | analytics arrival delay indexes          | t
+              9 | 9       | nullable history delay and arrival audit | t
+             10 | 10      | email token indexes                      | t
+(10 rows)
+

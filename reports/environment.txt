@@ -1,4 +1,4 @@
-Tue Dec  1 20:26:02 UTC 2026
+Wed Dec  2 12:01:22 UTC 2026
 Client: Docker Engine - Community
  Version:           29.10.1
  API version:       1.57
@@ -27,23 +27,49 @@ Server: Docker Desktop 4.101.0 (247714)
   Version:          0.19.0
   GitCommit:        de40ad0
 Docker Compose version v5.8.1
-CPUs=16 RAM=8010989568 OS=Docker Desktop
-0e2f49c8073538fa1494658428a0de1768f3c715
- D README.md
-?? INSTALL.md
-?? apply.py
-?? backend/Dockerfile.coursework-test
-?? backend/src/test/java/com/tracker/flight/service/CourseworkFlightRulesTest.java
-?? compose.coursework-qa.yml
-?? docs/COURSEWORK_AUDIT.md
-?? docs/STATIC_VALIDATION.txt
-?? frontend/Dockerfile.coursework-test
-?? install.sh
-?? payload/
-?? qa/
-?? reports-20261201T201009Z-1830/
-?? reports-20261201T202602Z-1412/
-?? reports/
-?? scripts/coursework.sh
-?? scripts/smoke-20261111-183011.md
-?? scripts/smoke-20261111-185432.md
+CPUs=16 RAM=8010985472 OS=Docker Desktop
+52bea5946036728edaa0a857b1b56231547d6564
+ D reports/e2e/junit.xml
+ M reports/environment.txt
+ D reports/frontend/junit.xml
+ D reports/integration/TEST-com.tracker.flight.analytics.AnalyticsIntegrationTest.xml
+ D reports/integration/TEST-com.tracker.flight.repository.FlightRepositoryIntegrationTest.xml
+ D reports/integration/TEST-com.tracker.flight.subscriptions.EmailSubscriptionsIntegrationTest.xml
+ D reports/integration/com.tracker.flight.analytics.AnalyticsIntegrationTest.txt
+ D reports/integration/com.tracker.flight.repository.FlightRepositoryIntegrationTest.txt
+ D reports/integration/com.tracker.flight.subscriptions.EmailSubscriptionsIntegrationTest.txt
+ D reports/load/k6-150.json
+ D reports/load/k6-5.json
+ D reports/logs/deploy-health.json
+ D reports/logs/deploy-ps.txt
+ D reports/logs/migrations.txt
+ D reports/logs/persistence.txt
+ D reports/logs/qa-ps.txt
+ D reports/summary.txt
+ D reports/unit/TEST-com.tracker.flight.client.AviationApiClientContractTest.xml
+ D reports/unit/TEST-com.tracker.flight.client.AviationApiClientResilienceTest.xml
+ D reports/unit/TEST-com.tracker.flight.config.RedisConfigTest.xml
+ D reports/unit/TEST-com.tracker.flight.controller.FlightControllerContractTest.xml
+ D reports/unit/TEST-com.tracker.flight.logging.RequestLoggingFilterTest.xml
+ D reports/unit/TEST-com.tracker.flight.scheduler.FlightPollerSchedulerTest.xml
+ D reports/unit/TEST-com.tracker.flight.service.AnalyticsServiceTest.xml
+ D reports/unit/TEST-com.tracker.flight.service.CourseworkFlightRulesTest.xml
+ D reports/unit/TEST-com.tracker.flight.service.EmailOutboxServiceTest.xml
+ D reports/unit/TEST-com.tracker.flight.service.EmailSenderServiceTest.xml
+ D reports/unit/TEST-com.tracker.flight.service.FlightMeasurementsTest.xml
+ D reports/unit/TEST-com.tracker.flight.service.FlightServicePartialUpdateTest.xml
+ D reports/unit/TEST-com.tracker.flight.service.FlightServiceTest.xml
+ D reports/unit/com.tracker.flight.client.AviationApiClientContractTest.txt
+ D reports/unit/com.tracker.flight.client.AviationApiClientResilienceTest.txt
+ D reports/unit/com.tracker.flight.config.RedisConfigTest.txt
+ D reports/unit/com.tracker.flight.controller.FlightControllerContractTest.txt
+ D reports/unit/com.tracker.flight.logging.RequestLoggingFilterTest.txt
+ D reports/unit/com.tracker.flight.scheduler.FlightPollerSchedulerTest.txt
+ D reports/unit/com.tracker.flight.service.AnalyticsServiceTest.txt
+ D reports/unit/com.tracker.flight.service.CourseworkFlightRulesTest.txt
+ D reports/unit/com.tracker.flight.service.EmailOutboxServiceTest.txt
+ D reports/unit/com.tracker.flight.service.EmailSenderServiceTest.txt
+ D reports/unit/com.tracker.flight.service.FlightMeasurementsTest.txt
+ D reports/unit/com.tracker.flight.service.FlightServicePartialUpdateTest.txt
+ D reports/unit/com.tracker.flight.service.FlightServiceTest.txt
+?? reports-20261202T120122Z-1314/

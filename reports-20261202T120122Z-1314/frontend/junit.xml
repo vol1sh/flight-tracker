@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="20" failures="0" errors="0" time="4.134">
+    <testsuite name="src/App.test.tsx" timestamp="2026-12-01T20:26:47.187Z" hostname="ec77646d2f2e" tests="7" failures="0" errors="0" skipped="0" time="2.089990207">
+        <testcase classname="src/App.test.tsx" name="Flight Tracker Frontend &gt; Блокирует кнопку на время поиска" time="0.679517097">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Flight Tracker Frontend &gt; SearchForm: отправляет номер рейса и дату в query-параметре" time="0.260797876">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Flight Tracker Frontend &gt; FlightDetails: корректно отображает данные найденного рейса" time="0.256514474">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Flight Tracker Frontend &gt; NotFound: отображает понятные сообщения для ошибок 404 и 503" time="0.237675069">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Flight Tracker Frontend &gt; DegradedMode: показывает предупреждение при устаревших данных (dataFresh=false)" time="0.197403657">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Flight Tracker Frontend &gt; FlightHistory: корректно отображает список переходов статуса" time="0.220227463">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Flight Tracker Frontend &gt; Показывает карточку, даже если история недоступна" time="0.235410369">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/EmailSubscription.test.tsx" timestamp="2026-12-01T20:26:47.203Z" hostname="ec77646d2f2e" tests="2" failures="0" errors="0" skipped="0" time="0.23970475">
+        <testcase classname="src/components/EmailSubscription.test.tsx" name="отправляет подписку на backend и просит проверить почту" time="0.210694042">
+        </testcase>
+        <testcase classname="src/components/EmailSubscription.test.tsx" name="подтверждает подписку по токену только один раз даже в StrictMode" time="0.027784508">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/AnalyticsPage.test.tsx" timestamp="2026-12-01T20:26:47.208Z" hostname="ec77646d2f2e" tests="11" failures="0" errors="0" skipped="0" time="1.230732455">
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="ищет рейс, нормализует SU-100 и показывает доли как проценты" time="0.370408205">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="переключается на маршрут и отправляет IATA-коды вместо номера рейса" time="0.090625526">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="проверяет период до запроса" time="0.040523812">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="показывает недостаточную выборку и null как «Нет данных»" time="0.110547332">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="различает ошибки backend HTTP 400" time="0.059122517">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="различает ошибки backend HTTP 500" time="0.063979019">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="открывает CANCELLED и запрашивает историю по номеру и дате, показывает пустую историю" time="0.124792936">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="показывает событие с previousStatus и newStatus из backend" time="0.120670635">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="загружает следующую страницу с page=1 вместо полной истории" time="0.121997035">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="не показывает устаревший ответ после смены фильтров" time="0.073965022">
+        </testcase>
+        <testcase classname="src/pages/AnalyticsPage.test.tsx" name="различает сетевой отказ и недостаток данных" time="0.051206415">
+        </testcase>
+    </testsuite>
+</testsuites>
